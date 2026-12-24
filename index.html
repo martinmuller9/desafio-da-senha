@@ -17,7 +17,28 @@
     border-radius: 8px;
     border: none;
   }
+
+  .caixa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 300px;
+  margin: 20px auto;
+  padding: 14px;
+  background: #f4ffe8;
+  color: #222;
+  border: 3px dashed #5a9e3a;
+  border-radius: 12px;
+}
+.marca { font-size: 11px; }
+#naoRobo { width: 24px; height: 24px; vertical-align: middle; }
+
+.topo { background: #3f7d2a; padding: 14px; max-width: 272px; margin: 0 auto; }
+#grade { display: grid; grid-template-columns: repeat(3, 100px); justify-content: center; gap: 2px; margin: 4px; }
+.quadrado { height: 100px; font-size: 48px; border: 0; background: #ddd; }
+.quadrado.marcado { background: #7ab8ff; transform: scale(0.85); }
 </style>
+
 </head>
 <body>
   <h1>Crie sua senha</h1>
@@ -27,12 +48,28 @@
   <p id="aviso"></p>
   <ul id="lista"></ul>
   <button id="botao">Criar conta</button>
+<div id="captcha" hidden>
+  <div class="caixa">
+    <label><input id="naoRobo" type="checkbox"> Não sou um robô</label>
+    <div class="marca"><br>reCAPTCHA</div>
+  </div>
+  
+  <div id="desafio" hidden>
+  <div class="topo">Selecione todos os quadrados com<br><b>SAPOS 🐸</b></div>
+  <div id="grade"></div>
+  <button id="verificar">Verificar</button>
+  <p id="resultado"></p>
+</div>
+</div>
 
 <script>
   const caixa = document.getElementById("senha");
   const aviso = document.getElementById("aviso");
   const lista = document.getElementById("lista");
   let reveladas = 1;
+
+  const somaNumeros = (s) => (s.match(/\d/g) || []).reduce((total, n) => total + Number(n), 0);
+const primo = (n) => n > 1 && ![...Array(n).keys()].slice(2).some((d) => n % d === 0);
 
   const regras = [
     { texto: "Senha curta demais!", passa: (senha) => senha.length >= 8 },
@@ -42,6 +79,11 @@
     { texto: "Cadê a letra minúscula?",                 passa: (senha) => /[a-z]/.test(senha) },
     { texto: "Cadê o caractere especial?",              passa: (senha) => /[!@#$%^&*(),.?":{}|<>]/.test(senha) },
     { texto: "Cadê o espaço?",                          passa: (senha) => /\s/.test(senha) },
+    { texto: "Os números precisam somar 25", passa: (senha) => somaNumeros(senha) === 25 },
+    { texto: "Coloque um mês do ano (minúsculo)", passa: (senha) => /janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro/.test(senha) },
+    { texto: "Coloque a hora atual, com 2 dígitos", passa: (senha) => senha.includes(String(new Date().getHours()).padStart(2, "0")) },
+    { texto: "A letra 'e' agora está PROIBIDA", passa: (senha) => !/[eéê]/i.test(senha) },
+    { texto: "A quantidade de caracteres precisa ser um número primo", passa: (senha) => primo(senha.length) },
   ];
 
 caixa.addEventListener("input", function () {
@@ -82,12 +124,54 @@ botao.addEventListener("click", function () {
   if (!regras.every((r) => r.passa(caixa.value))) {
     aviso.textContent = "Calma! Ainda falta cumprir regras. 🙄";
     aviso.style.color = "red";
-  } else {
-    aviso.textContent = "Parabéns! Sua senha foi aceita... e já expirou. 🙃";
-    aviso.style.color = "orange";
+  }    else {
+    aviso.textContent = "";
+    document.getElementById("captcha").hidden = false;
   }
 });
 
+const bichos = ["🐸", "🐢", "🐊", "🥝", "🥒", "🥑"];
+const grade = document.getElementById("grade");
+const resultado = document.getElementById("resultado");
+let acertos = 0;
+let relogio;
+
+function novaGrade() {
+  grade.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const q = document.createElement("button");
+    q.className = "quadrado";
+    q.textContent = bichos[Math.floor(Math.random() * bichos.length)];
+    q.addEventListener("click", () => q.classList.toggle("marcado"));
+    grade.appendChild(q);
+  }
+}
+
+function comecar() {
+  clearInterval(relogio);
+  novaGrade();
+  relogio = setInterval(novaGrade, 7000);
+}
+
+document.getElementById("naoRobo").addEventListener("change", function () {
+  document.getElementById("desafio").hidden = false;
+  comecar();
+});
+
+document.getElementById("verificar").addEventListener("click", function () {
+  const certo = [...grade.children].every(
+    (q) => q.classList.contains("marcado") === (q.textContent === "🐸")
+  );
+  acertos = certo ? acertos + 1 : 0;
+
+  if (acertos >= 3) {
+    clearInterval(relogio);
+    resultado.textContent = "Ok, você é humano. Um humano muito paciente. 🏆";
+  } else {
+    resultado.textContent = certo ? "Certo! Só mais " + (3 - acertos) : "Errado! Voltou tudo. 🐸";
+    comecar();
+  }
+});
 </script>
 </body>
 </html>
