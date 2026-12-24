@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Desafio da senha impossível</title>
   <style>
   body {
@@ -25,6 +26,7 @@
   <input id="senha" type="text">
   <p id="aviso"></p>
   <ul id="lista"></ul>
+  <button id="botao">Criar conta</button>
 
 <script>
   const caixa = document.getElementById("senha");
@@ -60,6 +62,29 @@ for (const regra of regras.slice(0, reveladas)) {
     }
 
     lista.appendChild(item);
+  }
+});
+
+const botao = document.getElementById("botao");
+let fugas = 0;
+
+botao.addEventListener("pointerenter", function () {
+  if (fugas < 10) {
+    botao.style.position = "absolute";
+    botao.style.left = Math.random() * 60 + "%";
+    botao.style.top = Math.random() * 80 + "%";
+    fugas++;
+  }
+});
+
+botao.addEventListener("click", function () {
+  if (fugas < 10) return;
+  if (!regras.every((r) => r.passa(caixa.value))) {
+    aviso.textContent = "Calma! Ainda falta cumprir regras. 🙄";
+    aviso.style.color = "red";
+  } else {
+    aviso.textContent = "Parabéns! Sua senha foi aceita... e já expirou. 🙃";
+    aviso.style.color = "orange";
   }
 });
 
