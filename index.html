@@ -53,7 +53,7 @@
     <label><input id="naoRobo" type="checkbox"> Não sou um robô</label>
     <div class="marca"><br>reCAPTCHA</div>
   </div>
-  
+
   <div id="desafio" hidden>
   <div class="topo">Selecione todos os quadrados com<br><b>SAPOS 🐸</b></div>
   <div id="grade"></div>
@@ -72,17 +72,17 @@
 const primo = (n) => n > 1 && ![...Array(n).keys()].slice(2).some((d) => n % d === 0);
 
   const regras = [
-    { texto: "Senha curta demais!", passa: (senha) => senha.length >= 8 },
-    { texto: "Cadê a banana?",      passa: (senha) => senha.includes("banana") },
-    { texto: "Agora cadê os números?",                 passa: (senha) => /\d/.test(senha) },
-    { texto: "Cadê a letra maiúscula?",                 passa: (senha) => /[A-Z]/.test(senha) },
-    { texto: "Cadê a letra minúscula?",                 passa: (senha) => /[a-z]/.test(senha) },
-    { texto: "Cadê o caractere especial?",              passa: (senha) => /[!@#$%^&*(),.?":{}|<>]/.test(senha) },
-    { texto: "Cadê o espaço?",                          passa: (senha) => /\s/.test(senha) },
-    { texto: "Os números precisam somar 25", passa: (senha) => somaNumeros(senha) === 25 },
-    { texto: "Coloque um mês do ano (minúsculo)", passa: (senha) => /janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro/.test(senha) },
+    { texto: "Senha curta demais!",                 passa: (senha) => senha.length >= 8 },
+    { texto: "Cadê a banana?",                      passa: (senha) => senha.includes("banana") },
+    { texto: "Agora cadê os números?",              passa: (senha) => /\d/.test(senha) },
+    { texto: "Cadê a letra maiúscula?",             passa: (senha) => /[A-Z]/.test(senha) },
+    { texto: "Cadê a letra minúscula?",             passa: (senha) => /[a-z]/.test(senha) },
+    { texto: "Cadê o caractere especial?",          passa: (senha) => /[!@#$%^&*(),.?":{}|<>]/.test(senha) },
+    { texto: "Cadê o espaço?",                      passa: (senha) => /\s/.test(senha) },
+    { texto: "Os números precisam somar 25",        passa: (senha) => somaNumeros(senha) === 25 },
+    { texto: "Coloque um mês do ano (minúsculo)",   passa: (senha) => /janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro/.test(senha) },
     { texto: "Coloque a hora atual, com 2 dígitos", passa: (senha) => senha.includes(String(new Date().getHours()).padStart(2, "0")) },
-    { texto: "A letra 'e' agora está PROIBIDA", passa: (senha) => !/[eéê]/i.test(senha) },
+    { texto: "A letra 'e' agora está PROIBIDA",     passa: (senha) => !/[eéê]/i.test(senha) },
     { texto: "A quantidade de caracteres precisa ser um número primo", passa: (senha) => primo(senha.length) },
   ];
 
@@ -122,7 +122,7 @@ botao.addEventListener("pointerenter", function () {
 botao.addEventListener("click", function () {
   if (fugas < 10) return;
   if (!regras.every((r) => r.passa(caixa.value))) {
-    aviso.textContent = "Calma! Ainda falta cumprir regras. 🙄";
+    aviso.textContent = "Calma! Ainda falta cumprir regras.";
     aviso.style.color = "red";
   }    else {
     aviso.textContent = "";
@@ -166,9 +166,9 @@ document.getElementById("verificar").addEventListener("click", function () {
 
   if (acertos >= 3) {
     clearInterval(relogio);
-    resultado.textContent = "Ok, você é humano. Um humano muito paciente. 🏆";
+    resultado.textContent = "Ok, você é humano! Agora pode criar sua conta";
   } else {
-    resultado.textContent = certo ? "Certo! Só mais " + (3 - acertos) : "Errado! Voltou tudo. 🐸";
+    resultado.textContent = certo ? "Certo! Só mais " + (3 - acertos) : "Errado! Voltou tudo";
     comecar();
   }
 });
