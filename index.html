@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Desafio da senha impossível</title>
+  <style>
+  body {
+    background: #1d1b2f;
+    color: rgb(255, 255, 255);
+    font-family: sans-serif;
+    text-align: center;
+  }
+  input {
+    font-size: 20px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+  }
+</style>
+</head>
+<body>
+  <h1>Crie sua senha</h1>
+  <p>Escreva a sua senha abaixo:</p>
+
+  <input id="senha" type="text">
+  <p id="aviso"></p>
+
+<script>
+  const caixa = document.getElementById("senha");
+  const aviso = document.getElementById("aviso");
+
+  const regras = [
+    { texto: "Senha curta demais!", passa: (senha) => senha.length >= 8 },
+    { texto: "Cadê a banana?",      passa: (senha) => senha.includes("banana") },
+    { texto: "Agora cadê os números?",                 passa: (senha) => /\d/.test(senha) },
+    { texto: "Cadê a letra maiúscula?",                 passa: (senha) => /[A-Z]/.test(senha) },
+    { texto: "Cadê a letra minúscula?",                 passa: (senha) => /[a-z]/.test(senha) },
+    { texto: "Cadê o caractere especial?",              passa: (senha) => /[!@#$%^&*(),.?":{}|<>]/.test(senha) },
+    { texto: "Cadê o espaço?",                          passa: (senha) => /\s/.test(senha) },
+  ];
+
+  caixa.addEventListener("input", function () {
+    const senha = caixa.value;
+
+    for (const regra of regras) {
+      if (!regra.passa(senha)) {
+        aviso.textContent = regra.texto;
+        aviso.style.color = "red";
+        return;
+      }
+    }
+
+    aviso.textContent = "Senha aceita... por enquanto.";
+    aviso.style.color = "lightgreen";
+  });
+</script>
+</body>
+</html>
