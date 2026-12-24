@@ -24,10 +24,13 @@
 
   <input id="senha" type="text">
   <p id="aviso"></p>
+  <ul id="lista"></ul>
 
 <script>
   const caixa = document.getElementById("senha");
   const aviso = document.getElementById("aviso");
+  const lista = document.getElementById("lista");
+  let reveladas = 1;
 
   const regras = [
     { texto: "Senha curta demais!", passa: (senha) => senha.length >= 8 },
@@ -39,20 +42,27 @@
     { texto: "Cadê o espaço?",                          passa: (senha) => /\s/.test(senha) },
   ];
 
-  caixa.addEventListener("input", function () {
-    const senha = caixa.value;
+caixa.addEventListener("input", function () {
+  const senha = caixa.value;
+  lista.innerHTML = "";
 
-    for (const regra of regras) {
-      if (!regra.passa(senha)) {
-        aviso.textContent = regra.texto;
-        aviso.style.color = "red";
-        return;
-      }
+  if (regras[reveladas - 1].passa(senha) && reveladas < regras.length) {
+  reveladas++;
+}
+
+for (const regra of regras.slice(0, reveladas)) {
+    const item = document.createElement("li");
+
+    if (regra.passa(senha)) {
+      item.textContent = "✅ " + regra.texto;
+    } else {
+      item.textContent = "❌ " + regra.texto;
     }
 
-    aviso.textContent = "Senha aceita... por enquanto.";
-    aviso.style.color = "lightgreen";
-  });
+    lista.appendChild(item);
+  }
+});
+
 </script>
 </body>
 </html>
