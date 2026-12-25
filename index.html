@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Desafio da senha impossível</title>
+  <title>Jogo impossível</title>
   <style>
   body {
     background: #1d1b2f;
@@ -60,6 +60,14 @@
   <button id="verificar">Verificar</button>
   <p id="resultado"></p>
 </div>
+
+<div id="cadastro" hidden>
+  <h2>Agora o cadastro "de verdade" 🙃</h2>
+  <input id="usuario" type="text" placeholder="Nome de usuário" autocomplete="off"><br><br>
+  <input id="senhaFalsa" type="text" placeholder="Sua senha" autocomplete="off"><br><br>
+  <input id="confirma" type="text" placeholder="Confirme a senha" autocomplete="off"><br><br>
+  <button id="finalizar">Finalizar</button>
+  <p id="final"></p>
 </div>
 
 <script>
@@ -73,7 +81,7 @@ const primo = (n) => n > 1 && ![...Array(n).keys()].slice(2).some((d) => n % d =
 
   const regras = [
     { texto: "Senha curta demais!",                 passa: (senha) => senha.length >= 8 },
-    { texto: "Cadê a banana?",                      passa: (senha) => senha.includes("banana") },
+    { texto: "Cadê a palavra banana?",              passa: (senha) => senha.includes("banana") || senha.includes("Banana") },
     { texto: "Agora cadê os números?",              passa: (senha) => /\d/.test(senha) },
     { texto: "Cadê a letra maiúscula?",             passa: (senha) => /[A-Z]/.test(senha) },
     { texto: "Cadê a letra minúscula?",             passa: (senha) => /[a-z]/.test(senha) },
@@ -165,11 +173,27 @@ document.getElementById("verificar").addEventListener("click", function () {
   acertos = certo ? acertos + 1 : 0;
 
   if (acertos >= 3) {
+        document.getElementById("cadastro").hidden = false;
     clearInterval(relogio);
     resultado.textContent = "Ok, você é humano! Agora pode criar sua conta";
   } else {
     resultado.textContent = certo ? "Certo! Só mais " + (3 - acertos) : "Errado! Voltou tudo";
     comecar();
+  }
+});
+
+document.getElementById("finalizar").addEventListener("click", function () {
+  const usuario = document.getElementById("usuario").value;
+  const senha = document.getElementById("senhaFalsa").value;
+  const confirma = document.getElementById("confirma").value;
+  const final = document.getElementById("final");
+
+  if (usuario === "" || senha === "") {
+    final.textContent = "Preencha tudo, preguiçoso";
+  } else if (senha !== confirma) {
+    final.textContent = "As senhas não são iguais!";
+  } else {
+    final.textContent = "O nome " + usuario + " já está em uso por um sapo. 🐸";
   }
 });
 </script>
